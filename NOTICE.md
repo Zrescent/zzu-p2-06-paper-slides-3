@@ -7,4 +7,4 @@
 - inhyeoklee/paper2slides-skill（MIT）：参考机械抽取与代理策划分层、页面剪辑和人工视觉核对。https://github.com/inhyeoklee/paper2slides-skill
 - icip-cas/PPTAgent（MIT）：参考输入/产物哈希、过期预览失效、真实应用导出和重开验证。https://github.com/icip-cas/PPTAgent
 
-本包没有引入上述项目的运行时依赖，不执行其脚本。python-pptx、PyMuPDF、Pillow、LibreOffice、PowerPoint 和 Tesseract 各自遵循其原有许可；调用这些工具不改变论文或模板材料的权利归属。原图仅来自用户提供的论文，重绘数据必须绑定用户论文证据。
+本包没有引入上述项目的运行时依赖，不执行其脚本。python-pptx、PyMuPDF、Pillow、LibreOffice 和 Tesseract 各自遵循其原有许可；调用这些工具不改变论文或模板材料的权利归属。原图仅来自用户提供的论文，重绘数据必须绑定用户论文证据。

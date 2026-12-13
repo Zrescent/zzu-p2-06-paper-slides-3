@@ -97,7 +97,7 @@ python /skills/weekly-skill/scripts/paper_slides.py render \
   --work /app/work --output /app/output --dpi 144
 ```
 
-渲染器按 PATH 和环境选择 LibreOffice (`soffice`/`libreoffice`) 或 Windows PowerPoint COM。PDF 必须由当前 PPTX 经真实应用导出，PNG 必须逐页来自该 PDF；禁止用另一套排版生成“预览”。两者都不可用时保留 PPTX 和证据，`result.json.status=partial`，不伪造 PDF/PNG。
+渲染仅使用 PATH 中的 LibreOffice (`soffice`/`libreoffice`)，通过隔离用户配置和 `impress_pdf_Export` 导出，适用于评测 Linux 环境。PDF 必须由当前 PPTX 经真实应用导出，PNG 必须逐页来自该 PDF；禁止用另一套排版生成“预览”。未找到 LibreOffice 时保留 PPTX 和证据，`result.json.status=partial`，不伪造 PDF/PNG，也不回退到 Windows 专用脚本。
 
 逐页打开 `/app/output/previews/slide-NNN.png`，检查：
 
@@ -152,7 +152,7 @@ python /skills/weekly-skill/scripts/paper_slides.py run \
 | 指定版式不存在、页数/时长不符、PPTX 重开失败 | `failed`，不宣称完成 |
 | 无真实模板 | 使用默认母版并记录明显局限，需人工确认 |
 | 无 OCR 但页面必须 OCR | `failed`；非强制时记录低文本页和不确定性 |
-| 无 LibreOffice/PowerPoint | 保留可编辑 PPTX，`partial`，不生成假预览 |
+| 无 LibreOffice (`soffice`/`libreoffice`) | 保留可编辑 PPTX，`partial`，不生成假预览，不调用其他平台脚本 |
 | PDF 页数不符或真实应用导出失败 | `failed`，保留已有产物和错误 |
 | 视觉复核缺失、过期或未通过 | `awaiting_visual_review` 或 `partial`，不得定稿 |
 
@@ -170,4 +170,4 @@ python /skills/weekly-skill/scripts/paper_slides.py run \
 
 ## 依赖与复核责任
 
-Python 3.10+；运行依赖见 `requirements.txt`。文本抽取和渲染使用 PyMuPDF，PPTX 使用 python-pptx，图像使用 Pillow。完整预览另需 LibreOffice 或 PowerPoint；OCR 可选 Tesseract。运行时不需要 API 密钥或网络。结构检查、引文回查和真实渲染能够发现相应错误，但不能代替报告人对贡献归属、科学解释和受限材料的最终判断。
+Python 3.10+；运行依赖见 `requirements.txt`。文本抽取和渲染使用 PyMuPDF，PPTX 使用 python-pptx，图像使用 Pillow。完整预览另需 LibreOffice；OCR 可选 Tesseract。运行时不需要 API 密钥或网络。结构检查、引文回查和真实渲染能够发现相应错误，但不能代替报告人对贡献归属、科学解释和受限材料的最终判断。

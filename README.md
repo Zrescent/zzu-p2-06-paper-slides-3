@@ -12,10 +12,7 @@ python -m pip install -r /skills/weekly-skill/requirements.txt
 
 依赖为 `python-pptx>=1.0,<2`、`PyMuPDF>=1.24,<3`、`Pillow>=10,<13`。本包在 Python 3.12.14、python-pptx 1.0.2、PyMuPDF 2.2、Pillow 12.3.0 上验证。
 
-完整 PDF/PNG 预览还需要以下任一真实应用：
-
-- Linux/macOS/Windows：LibreOffice，命令为 `soffice` 或 `libreoffice`；
-- Windows：Microsoft PowerPoint 和 PowerShell，使用包内 `scripts/export_powerpoint.ps1` 进行只读打开和 PDF 导出。
+完整 PDF/PNG 预览需要真实 LibreOffice，命令为 `soffice` 或 `libreoffice`。该路径适用于评测 Linux 环境，使用隔离的 LibreOffice 用户配置和 `impress_pdf_Export`。本包不包含或调用 Windows 专用导出脚本；本机缺少 LibreOffice 时保留原生 PPTX、证据和 `result.json.status=partial`，不生成替代性假预览。
 
 OCR 为可选能力：PATH 中存在 Tesseract 时，低文本页尝试英文 OCR。复杂扫描件和公式仍需人工对照页面渲染。运行不需要 API 密钥，不访问外部模型或仓库。
 

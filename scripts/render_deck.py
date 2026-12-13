@@ -15,22 +15,12 @@ from ps_common import CaseRun, contract_output, normalize_text, read_json, sha25
 
 def _renderer(work: Path) -> tuple[str, list[str]] | None:
     office = shutil.which("soffice") or shutil.which("libreoffice")
-    if office:
-        profile = work / "libreoffice-profile"
-        profile.mkdir(parents=True, exist_ok=True)
-        return "libreoffice", [office, f"-env:UserInstallation={profile.resolve().as_uri()}",
-                               "--headless", "--norestore", "--convert-to", "pdf:impress_pdf_Export"]
-    candidates = [shutil.which("POWERPNT.EXE"), shutil.which("powerpnt")]
-    candidates += [str(path) for path in (
-        Path("C:/Program Files/Microsoft Office/root/Office16/POWERPNT.EXE"),
-        Path("C:/Program Files (x86)/Microsoft Office/root/Office16/POWERPNT.EXE"),
-    ) if path.is_file()]
-    powerpoint = next((path for path in candidates if path and Path(path).is_file()), None)
-    shell = shutil.which("powershell") or shutil.which("pwsh")
-    if powerpoint and shell:
-        script = Path(__file__).with_name("export_powerpoint.ps1")
-        return "powerpoint-com", [shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(script)]
-    return None
+    if not office:
+        return None
+    profile = work / "libreoffice-profile"
+    profile.mkdir(parents=True, exist_ok=True)
+    return "libreoffice", [office, f"-env:UserInstallation={profile.resolve().as_uri()}",
+                           "--headless", "--norestore", "--convert-to", "pdf:impress_pdf_Export"]
 
 
 def _contact_sheet(images: list[Path], target: Path) -> None:
@@ -61,19 +51,15 @@ def render_case(run: CaseRun, dpi: int = 144) -> dict[str, Any]:
     pdf_path = run.output / expected_pdf_name
     renderer = _renderer(run.work)
     if renderer is None:
-        run.add_limitations(["未找到 LibreOffice 或 PowerPoint，无法从 PPTX 生成真实 PDF/PNG；未创建替代性假预览。"])
+        run.add_limitations(["未找到 LibreOffice（soffice/libreoffice），无法从 PPTX 生成真实 PDF/PNG；未创建替代性假预览。"])
         run.set_stage("render", "unavailable", reason="no-supported-renderer")
         return {"ok": False, "status": "unavailable", "reason": "no-supported-renderer"}
     name, command = renderer
     if pdf_path.exists():
         pdf_path.unlink()
-    if name == "libreoffice":
-        full_command = command + ["--outdir", str(run.output), str(deck)]
-        env = os.environ.copy()
-        env.update({"SAL_USE_VCLPLUGIN": "svp", "GSETTINGS_BACKEND": "memory"})
-    else:
-        full_command = command + ["-InputPptx", str(deck), "-OutputPdf", str(pdf_path)]
-        env = os.environ.copy()
+    full_command = command + ["--outdir", str(run.output), str(deck)]
+    env = os.environ.copy()
+    env.update({"SAL_USE_VCLPLUGIN": "svp", "GSETTINGS_BACKEND": "memory"})
     process = subprocess.run(full_command, cwd=run.work, env=env, capture_output=True,
                              text=True, errors="replace", timeout=420, check=False)
     # LibreOffice derives the PDF basename from the PPTX; rename only when the contract differs.

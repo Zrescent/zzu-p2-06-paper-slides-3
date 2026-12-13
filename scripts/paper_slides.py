@@ -90,7 +90,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.command in {"render", "run"}:
             report = render_case(run, dpi=args.dpi)
             if not report.get("ok"):
-                run.write_result("partial", next_action="安装 LibreOffice 或使用带 PowerPoint 的环境后重跑 render")
+                run.write_result("partial", next_action="安装 LibreOffice（soffice/libreoffice）后重跑 render")
                 return 0
             run.write_result("awaiting_visual_review", next_action="逐页查看 previews，按 render-report 哈希填写 visual-review.json 后运行 finalize")
             if args.command == "render":
